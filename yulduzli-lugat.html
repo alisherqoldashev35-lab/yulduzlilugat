@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Yulduzli Lug’at</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--gold:#ffd54a;--ink:#eef0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#090a2c,#1a1966 65%,#2e2c94);color:var(--ink);font-family:system-ui,sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#moon{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);right:14px;font-size:46px;z-index:0;filter:drop-shadow(0 0 14px #bcd);opacity:.8}
+.sh{position:fixed;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);top:10%;left:80%;opacity:0;transform:rotate(-30deg);animation:sh 7s infinite;z-index:0}
+@keyframes sh{0%{opacity:0;transform:translate(0,0) rotate(-30deg)}4%{opacity:1}12%{opacity:0;transform:translate(-340px,200px) rotate(-30deg)}100%{opacity:0}}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:12px}
+h1{margin:0;font-size:26px;color:var(--gold);text-shadow:0 0 14px #ffc933}
+.card{background:rgba(20,20,80,.65);border:1px solid rgba(255,220,100,.3);border-radius:20px;padding:18px;backdrop-filter:blur(6px);box-shadow:0 0 24px rgba(120,100,255,.3)}
+input{width:100%;padding:13px;margin:6px 0 12px;border-radius:12px;border:1px solid #6c6cd0;background:#12124a;color:#fff;font-size:16px}
+.btn{border:0;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:700;color:#3a2800;background:linear-gradient(#ffe27a,#ffb300);box-shadow:0 0 16px rgba(255,200,50,.5);cursor:pointer;width:100%}
+.btn.g{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+.pill{background:rgba(255,255,255,.12);border-radius:20px;padding:6px 12px;white-space:nowrap}
+#map{position:relative;margin-top:10px}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+.tr{position:absolute;font-size:34px;filter:brightness(.45) saturate(.8) drop-shadow(0 0 6px #3a4cff);transform:translate(-50%,-50%)}
+.nd{position:absolute;width:78px;height:78px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #ffc933);background:none;border:0;padding:0;cursor:pointer}
+.nd i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;font-weight:800;color:#5a3a00;background:radial-gradient(#fff6b0,#ffc61a);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%,)}
+.nd.lk{filter:none;opacity:.6}.nd.lk i{background:#5b6199;color:#cfd3ff}
+.nd.cur{animation:pl 1.6s infinite}@keyframes pl{50%{transform:translate(-50%,-50%) scale(1.14)}}
+.nd b{position:absolute;top:80px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:rgba(10,10,50,.8);padding:3px 9px;border-radius:12px;color:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid transparent}
+.row.on{border-color:var(--gold);box-shadow:0 0 14px rgba(255,213,74,.5);background:rgba(255,213,74,.12)}
+.ar{font-size:26px;font-family:"Noto Naskh Arabic","Geeza Pro",serif;min-width:88px;text-align:right;direction:rtl;color:#ffe9a0}
+.uz{flex:1;font-size:15px}
+.mk{border:0;border-radius:12px;padding:8px 10px;font-weight:700;background:#3d3fb0;color:#fff;cursor:pointer;font-size:13px}.on .mk{background:#ffc933;color:#3a2800}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0}.bar div{height:100%;width:100%;background:linear-gradient(90deg,#ffd54a,#ff6fa0)}
+.big{font-size:46px;text-align:center;direction:rtl;color:#ffe9a0;font-family:"Noto Naskh Arabic","Geeza Pro",serif;margin:18px 0;text-shadow:0 0 18px #ffc933}
+.op{display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #7a7aff;background:rgba(40,40,140,.7);color:#fff;font-size:16px;cursor:pointer}
+.op.ok{background:#1fa35a;border-color:#7dffb0}.op.no{background:#c23a5a;border-color:#ff9ab0}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#ffc933;color:#3a2800;padding:10px 16px;border-radius:20px;font-weight:700;z-index:9}
+</style></head><body>
+<canvas id="bg"></canvas><div id="moon">🌙</div><div class="sh"></div><div class="sh" style="top:30%;left:95%;animation-delay:3.5s"></div>
+<div id="app"></div>
+<script>
+const T=["Salomlashish va tanishish","Oila va qarindoshlar","O’qish va ta’lim","Kasblar va ishlar","Turar joy","Joylar va ob-havo","Sayohat va transport","Ovqat va ichimliklar","Xarid qilish","Sog’liq","Sevimli mashg’ulotlar va sport","Kunlik dastur"];
+const W=[
+"مرحبا|Salom, xush kelibsiz;طالبة|Talaba (qiz);معلمة|O’qituvchi (ayol);مدير|Direktor;طبيب|Shifokor;جامعة|Universitet;مدينة|Shahar;أعمل|Ishlayman;مدرسة|Maktab;صديق|Do’st;كيف حالك|Ahvolingiz qanday?;إلى اللقاء|Ko’rishguncha",
+"توأم|Egizak;متقاعد|Pensioner;سمين|Semiz;يعمل|Ishlaydi;قوي|Kuchli;ذكي|Aqlli;مجتهد|Tirishqoq;شرطي|Militsioner;كريم|Saxiy;ممرضة|Hamshira;متزوج|Uylangan;طباخ|Oshpaz;تاجر|Savdogar",
+"صف|Sinf;نشيط|Faol;يقرأ|O’qiydi;مكتبة|Kutubxona;كلية|Fakultet;موعد|Uchrashuv vaqti;قلق|Xavotirli;ينتهي|Tugaydi;كسلان|Yalqov;معجم|Lug’at (kitob);امتحان|Imtihon;يبدأ|Boshlaydi",
+"موظف|Xodim;أرض|Yer, dala;عطلة|Dam olish kuni;فلاح|Dehqon;حلاق|Sartarosh;شركة|Kompaniya;دكان|Do’kon;صعب|Qiyin;سهل|Oson;فندق|Mehmonxona;راتب|Maosh;أسافر|Sayohat qilaman;خاص|Xususiy",
+"طابق|Qavat;أريكة|Divan;هادئ|Tinch;أنتظر|Kutaman;حي|Mahalla;إيجار|Ijara;واسع|Keng;مصعد|Lift;جار|Qo’shni;ضيوف|Mehmonlar;أسكن|Yashayman;شرفة|Balkon;خزانة|Shkaf;نافذة|Deraza;أثاث|Mebel;زوج|Er;زوجة|Xotin",
+"معتدل|Mo’tadil;بجانب|Yonida;شرق|Sharq;غرب|G’arb;ممطر|Yomg’irli;شمال|Shimol;جنوب|Janub;غائم|Bulutli;مشمس|Quyoshli;مرتفع|Yuqori;منخفض|Past;منظر|Manzara;عاصمة|Poytaxt;حار|Issiq;بارد|Sovuq;يمين|O’ng;يسار|Chap",
+"وصل|Yetib keldi;إقلاع|Parvoz;مطار|Aeroport;يسافر|Sayohat qiladi;هبوط|Qo’nish;يركب|Minadi;ركاب|Yo’lovchilar;ميزان|Tarozi;تذكرة|Chipta;رحلة|Sayohat;جواز السفر|Pasport;صالة الانتظار|Kutish zali",
+"مائدة|Dasturxon;لذيذ|Mazali;مقلي|Qovurilgan;مشروبات|Ichimliklar;أطبخ|Pishiraman;أرز|Guruch;آكل|Yeyman;مسلوق|Qaynatilgan;شوربة|Sho’rva;شطيرة|Sandvich;جائع|Och;فاصوليا|Loviya;الفطور|Nonushta;الغداء|Tushlik;العشاء|Kechki ovqat",
+"كيلو|Kilogramm;بائع|Sotuvchi;يشتري|Sotib oladi;طازج|Yangi (mahsulot);زبون|Mijoz;يبيع|Sotadi;رخيص|Arzon;بقال|Bakkal;أعطى|Berdi;مقاس|O’lcham;جزار|Qassob;قطن|Paxta;صوف|Jun;متجر|Do’kon, magazin",
+"ألم|Og’riq;مشغول|Band (vaqti);فرشاة|Cho’tka;مريض|Bemor;ينصح|Maslahat beradi;يبتعد|Uzoqlashadi;مستشفى|Kasalxona;دواء|Dori;عيادة|Klinika;حقنة|Ukol;يفحص|Tekshiradi;الراحة|Dam olish;عنوان|Manzil",
+"الرياضة|Sport;هواية|Sevimli mashg’ulot;فردية|Yakka;السباحة|Suzish;أنواع|Turlar;ثنائية|Juftlik;التزلج|Konkida uchish;النادي|Klub;جماعية|Jamoaviy;العضلات|Mushaklar;مسابقة|Musobaqa;الملاكمة|Boks;الجري|Yugurish;يمارس|Shug’ullanadi",
+"عادة|Odat;غالبا|Ko’pincha;مقهى|Kafe;أتوضأ|Tahorat olaman;أستيقظ|Uyg’onaman;أحيانا|Ba’zan;أنظف|Tozalayman;أنام|Uxlayman;يقضي|O’tkazadi;أرتب|Tartibga solaman;أغسل|Yuvaman;أساعد|Yordam beraman;أغتسل|Cho’milaman;أشاهد|Tomosha qilaman"
+].map(s=>s.split(";").map(x=>x.split("|")));
+const ALL=[...new Set(W.flat().map(w=>w[1]))];
+const $=id=>document.getElementById(id),app=$("app");
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={u:1,done:[],lw:[]};try{const r=localStorage.getItem("yl");if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem("yl",JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)};
+// stars
+const c=$("bg"),x=c.getContext("2d");let st=[];
+function rs(){c.width=innerWidth;c.height=innerHeight;st=Array.from({length:150},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.5+.3,p:Math.random()*6,s:.5+Math.random()*2}))}
+function dr(t){x.clearRect(0,0,c.width,c.height);x.fillStyle="#fff";for(const s of st){x.globalAlpha=.25+.75*Math.abs(Math.sin(t/1000*s.s+s.p));x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(dr)}
+rs();addEventListener("resize",rs);requestAnimationFrame(dr);
+// screens
+function reg(){app.innerHTML=`<div class="card" style="margin-top:40px"><h1>✨ Yulduzli Lug’at</h1><p style="opacity:.8">Boshlash uchun ma’lumotlaringizni kiriting</p>
+<label>Ism</label><input id="a" value="${S.n||""}"><label>Familiya</label><input id="b" value="${S.f||""}"><label>Telefon raqam</label><input id="c" type="tel" value="${S.p||"+998 "}">
+<button class="btn" onclick="sv()">Saqlash</button></div>`}
+function sv(){const n=$("a").value.trim(),f=$("b").value.trim(),p=$("c").value.trim();if(!n||!f||p.replace(/\D/g,"").length<9)return toast("Hamma maydonni to’ldiring");Object.assign(S,{n,f,p});save();map()}
+function map(){
+const H=12*125+90,P=i=>[50+27*Math.sin(i*1.25),H-80-i*125];let d="",pts=[...Array(12)].map((_,i)=>P(i));
+pts.forEach((p,i)=>d+=(i?"L":"M")+p[0]+" "+p[1]);
+let tr="";for(let k=0;k<26;k++){const y=40+Math.random()*(H-80),i=Math.round((H-80-y)/125),px=50+27*Math.sin(Math.max(0,Math.min(11,i))*1.25);let xx=Math.random()*94+3;if(Math.abs(xx-px)<20)continue;tr+=`<span class="tr" style="left:${xx}%;top:${y}px">${Math.random()<.5?"🌳":"🌲"}</span>`}
+const nodes=pts.map((p,i)=>{const lk=i>=S.u,cur=i==S.u-1;return `<button class="nd ${lk?"lk":""} ${cur?"cur":""}" style="left:${p[0]}%;top:${p[1]}px" onclick="${lk?"toast('Oldingi vahdani tugating 🔒')":`unit(${i})`}"><i>${lk?"🔒":i+1}</i><b>${i+1}-vahda</b></button>`}).join("");
+app.innerHTML=`<div class="top"><div><h1>✨ Yulduzli Lug’at</h1><small>${S.n} ${S.f}</small></div><div style="text-align:right"><div class="pill">⭐ ${S.done.length}/12</div><div class="pill" style="margin-top:4px">📖 ${S.lw.length} so’z</div></div></div>
+<div id="map" style="height:${H}px">${tr}<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="rgba(255,213,74,.35)" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${nodes}</div>`;
+scrollTo(0,document.body.scrollHeight)}
+let M=new Set,U=0;
+function unit(u){U=u;M=new Set;drawU()}
+function drawU(){app.innerHTML=`<div class="top"><button class="pill" style="border:0;color:#fff" onclick="map()">← Orqaga</button><div class="pill">${U+1}-vahda</div></div><h1 style="font-size:20px">${T[U]}</h1>
+<button class="btn" style="margin:12px 0 4px" onclick="go()">✅ O’rganib bo’ldim (${M.size})</button><small style="opacity:.75">Yodlagan so’zlaringizni belgilang, test faqat shulardan bo’ladi.</small>
+${W[U].map((w,i)=>`<div class="row ${M.has(i)?"on":""}"><span class="ar">${w[0]}</span><span class="uz">${w[1]}</span><button class="mk" onclick="mk(${i})">${M.has(i)?"✓ Yodladim":"Yodlayman"}</button></div>`).join("")}`}
+function mk(i){const y=scrollY;M.has(i)?M.delete(i):M.add(i);drawU();scrollTo(0,y)}
+let Q,qi,sc,tm,locked;
+function go(){if(M.size<4)return toast("Kamida 4 ta so’zni belgilang");Q=sh([...M]).map(i=>W[U][i]);qi=0;sc=0;ask()}
+function ask(){clearInterval(tm);if(qi>=Q.length)return fin();locked=false;const q=Q[qi];
+const o=sh([q[1],...[...sh(W[U].map(w=>w[1])),...sh(ALL)].filter((v,i,a)=>v!==q[1]&&a.indexOf(v)==i).slice(0,3)]);
+app.innerHTML=`<div class="top"><div class="pill">${qi+1}/${Q.length}</div><div class="pill">⭐ ${sc}</div></div><div class="bar"><div id="tb"></div></div><div class="big">${q[0]}</div>${o.map(v=>`<button class="op" onclick="an(this,${JSON.stringify(v).replace(/"/g,"&quot;")})">${v}</button>`).join("")}`;
+let t=100;const b=$("tb");tm=setInterval(()=>{t-=1;b.style.width=t+"%";if(t<=0){clearInterval(tm);an(null,null)}},100)}
+function an(btn,v){if(locked)return;locked=true;clearInterval(tm);const q=Q[qi],ok=v===q[1];if(ok)sc++;
+document.querySelectorAll(".op").forEach(b=>{if(b.textContent===q[1])b.classList.add("ok")});if(btn&&!ok)btn.classList.add("no");
+setTimeout(()=>{qi++;ask()},ok?600:1100)}
+function fin(){const p=Math.round(sc/Q.length*100),ps=p>=80;
+if(ps){if(!S.done.includes(U))S.done.push(U);S.u=Math.min(12,Math.max(S.u,U+2));Q.forEach(q=>{const k=U+":"+q[1];if(!S.lw.includes(k))S.lw.push(k)});save()}
+app.innerHTML=`<div class="card" style="margin-top:50px;text-align:center"><div style="font-size:70px;filter:drop-shadow(0 0 16px #ffc933)">${ps?"🌟":"🌙"}</div><h1>${p}%</h1><p>${sc} / ${Q.length} to’g’ri</p><p>${ps?(U<11?"Barakalla! Keyingi vahda ochildi ✨":"Barcha 12 vahda tugadi! 🎉"):"80% kerak edi. Yana bir bor yodlab ko’ring."}</p>
+<button class="btn" onclick="${ps?"map()":"drawU()"}">${ps?"Xaritaga qaytish":"Qayta urinish"}</button><button class="btn g" style="margin-top:8px" onclick="map()">Xarita</button></div>`}
+S.n?map():reg();
+</script></body></html>
